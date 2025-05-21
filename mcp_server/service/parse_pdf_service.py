@@ -1,6 +1,7 @@
 import json
 import tempfile
 from datetime import datetime
+from hashlib import md5
 
 import requests
 from agno.agent import Agent
@@ -14,9 +15,7 @@ from pydantic import BaseModel, Field
 
 from config import *
 from config.redis import redis_client
-
 from utils import oss
-from hashlib import md5
 
 DASHSCOPE_BASE_URL = 'https://dashscope.aliyuncs.com/compatible-mode/v1'
 

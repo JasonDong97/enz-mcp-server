@@ -1,7 +1,7 @@
 from typing import Any
 
-from pydantic import BaseModel, Field
 import requests
+from pydantic import BaseModel, Field
 
 from config import PYTHON_CODE_EXECUTOR_URL
 

@@ -3,10 +3,10 @@ import json
 from mcp.server.fastmcp import FastMCP
 from pydantic import Field
 
-from service import parse_pdf_service
-from service import python_code_execute_client
 from config import *
 from service import bio_service
+from service import parse_pdf_service
+from service import python_code_execute_client
 
 mcp = FastMCP(name="EnzAgent", host="0.0.0.0", port=MCP_PORT, debug=True)
 

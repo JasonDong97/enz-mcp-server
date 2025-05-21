@@ -1,9 +1,8 @@
 import logging
+import os
+from pathlib import Path
 
 from dotenv import load_dotenv
-import os
-
-from pathlib import Path
 
 project_dir = Path(__file__).parent.parent
 

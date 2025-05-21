@@ -1,14 +1,12 @@
+import os
 from io import BytesIO
-from queue import Queue
 from uuid import uuid4
+
 from fastapi import UploadFile
 from minio import Minio
 from minio.error import S3Error
-from pydantic import BaseModel
 
 from config import *
-
-import os
 
 # MinIO 配置
 
