@@ -9,6 +9,7 @@ def main():
     server = MCPServer(port=MCP_PORT)
     server.add_tool(parse_pdf, "Parsing PDF", description="解析 PDF 文件，提取关键信息，存储向量数据库")
     server.add_tool(execute_code, "Python Code Container", description="执行 Python 代码")
+    # server.add_tool(xxx,name='单点突变', description='')
     server.add_tool(search_uniprot, "UniProt")
     server.add_tool(search_ncbi, "NCBI")
 
