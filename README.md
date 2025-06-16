@@ -4,24 +4,17 @@ A simple MCP server for MiqroEnzy.
 
 ## 目录结构
 ```
-.
-└─mcp_server         # mcp_server
-|  ├─config          # 配置文件
-|  ├─domain          # 领域模型
-|  ├─service         # 服务
-|  └─utils           # 工具类
-└──README.md         # 说明
-└──requirements.txt  # 依赖
+
 ```
 
 
 ## 安装依赖
 
 ```bash
-pip install -r requirements.txt
+pip install -e .
 ```
 
 ## 启动
 ```bash
-python mcp_server/mcp_server.py
+python -c "from miqroenzy.mcp_server.main import main; main()" 
 ```

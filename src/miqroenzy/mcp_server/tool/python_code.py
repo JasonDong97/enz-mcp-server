@@ -1,9 +1,7 @@
-from typing import Any
-
 import requests
 from pydantic import BaseModel, Field
 
-from config import PYTHON_CODE_EXECUTOR_URL
+from miqroenzy.mcp_server.config import PYTHON_CODE_EXECUTOR_URL
 
 
 class CodeParam(BaseModel):
@@ -19,7 +17,9 @@ class CodeResult(BaseModel):
     timeout: bool = Field(..., description="是否超时")
 
 
-def execute_code(python_file_name, python_file_content) -> dict[str, Any]:
+def execute_code(python_file_name=Field(..., description="Python 脚本文件名"),
+                 python_file_content: str = Field(..., description="Python 脚本代码内容"),
+                 ) -> str:
     # Simulate code execution
     url = PYTHON_CODE_EXECUTOR_URL + "/submit_code"
 
@@ -27,9 +27,11 @@ def execute_code(python_file_name, python_file_content) -> dict[str, Any]:
         "python_file_name": python_file_name,
         "python_file_content": python_file_content,
     })
-    return response.json()
-
-
-if __name__ == "__main__":
-    result = execute_code(python_file_name="test.py", python_file_content="print('Hello, World!')")
-    print(result)
+    data = response.json()
+    if data['status'] == 'success':
+        return data['output']
+    else:
+        if 'error' in data:
+            raise Exception(data['error'] + f', exit: {data["return_code"]}')
+        else:
+            raise Exception(f'执行失败，exit: {data["return_code"]}')

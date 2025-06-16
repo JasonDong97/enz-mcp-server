@@ -20,7 +20,7 @@ def load_env():
 
 load_env()
 
-logs_dir = Path(__file__).parent.parent.parent.joinpath("logs")
+logs_dir = Path(os.getenv("DATA_PATH", "/data")).joinpath("/miqroenzy/mcp_server/logs")
 logs_dir.mkdir(parents=True, exist_ok=True)
 logging.basicConfig(
     level=logging.INFO,
@@ -47,5 +47,9 @@ MINIO_SECRET_KEY = os.getenv("MINIO_SECRET_KEY")
 MINIO_SECURE = os.getenv("MINIO_SECURE", "False") == "True"
 BUCKET_NAME = os.getenv("BUCKET_NAME", "enzagent")
 
-
 DASHSCOPE_API_KEY = os.getenv("DASHSCOPE_API_KEY")
+
+ESM2_URL = os.getenv("ESM2_URL")
+PROGEN2_URL = os.getenv("PROGEN2_URL")
+SAPROT_URL = os.getenv("SAPROT_URL")
+PROSST_URL = os.getenv("PROSST_URL")

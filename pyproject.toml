@@ -1,0 +1,51 @@
+[build-system]
+# A list of packages that are needed to build your package:
+requires = [
+  "setuptools>=64.0.0",
+  "wheel",
+  ]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "miqroenzy-mcpserver" # REQUIRED, is the only field that cannot be marked as dynamic.
+version = "1.0" # REQUIRED, although can be dynamic
+requires-python = ">=3.10"
+description = "Protein Structure Prediction Toolkit"
+readme = "README.md"
+authors = [
+    {name = "dongjingxiang", email = "dongjingxiang@miqroera.com"}
+]
+
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+]
+
+# This field lists other packages that your project depends on to run.
+# https://packaging.python.org/discussions/install-requires-vs-requirements/
+dependencies = [
+    "agno==1.4.1",
+    "fastapi==0.115.12",
+    "importlib-metadata==8.7.0",
+    "mcp==1.6.0",
+    "minio==7.2.15",
+    "ollama==0.4.8",
+    "openai==1.79.0",
+    "packaging==25.0",
+    "pgvector==0.4.1",
+    "psycopg2-binary==2.9.10",
+    "pydantic==2.11.3",
+    "python-dotenv==1.1.0",
+    "redis==5.2.1",
+    "requests==2.32.3",
+    "sqlalchemy==2.0.41"
+]
+
+
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["src"]  # 如果使用src布局

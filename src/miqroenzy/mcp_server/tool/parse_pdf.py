@@ -13,18 +13,18 @@ from agno.models.openai import OpenAILike
 from agno.vectordb.pgvector import PgVector
 from pydantic import BaseModel, Field
 
-from config import *
-from config.redis import redis_client
-from utils import oss
+from miqroenzy.mcp_server.config import *
+from miqroenzy.mcp_server.config.redis import redis_client
+from miqroenzy.mcp_server.utils import oss
 
 DASHSCOPE_BASE_URL = 'https://dashscope.aliyuncs.com/compatible-mode/v1'
 
 CACHE: dict[str, str] = {}
 
 
-def parse_pdf(oss_path: str) -> str | None:
-    log.info(f'接收到PDF文件，MinIO 地址：{oss_path}, 即将开始解析...')
-    save_path, origin_file_name = download_file(oss_path)
+def parse_pdf(file_path: str = Field(..., description="文件路径")) -> str | None:
+    log.info(f'接收到PDF文件，MinIO 地址：{file_path}, 即将开始解析...')
+    save_path, origin_file_name = download_file(file_path)
     try:
         md5_hex = read_md5_hex(save_path)
         content = read_cache(md5_hex)

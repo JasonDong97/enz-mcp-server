@@ -1,4 +1,3 @@
-import os
 from io import BytesIO
 from uuid import uuid4
 
@@ -6,7 +5,7 @@ from fastapi import UploadFile
 from minio import Minio
 from minio.error import S3Error
 
-from config import *
+from miqroenzy.mcp_server.config import *
 
 # MinIO 配置
 
