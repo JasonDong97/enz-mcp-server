@@ -159,28 +159,6 @@ def validate_content(title: str, content: str) -> bool:
     return is_ok
 
 
-class MainContent(BaseModel):
-    methods: str = Field(description="如果用户输入是酶工程相关的文献，请提取可能是 Methods 相关部分的内容，并返回。")
-    results_and_discussion: str = Field(
-        description="如果用户输入的文章是酶工程相关的文章，请提取可能是 Results and Discussion 相关部分的内容，并返回。")
-
-
-def agent_fileter(content: str) -> MainContent:
-    agent = Agent(
-        model=OpenAILike(id="qwen-plus", api_key='sk-0c962e871a764ccdb9de435ef73a7596',
-                         base_url='https://dashscope.aliyuncs.com/compatible-mode/v1'),
-        instructions=[
-            '1. 仔细阅读用户输入的文章',
-            '2. 根据结构化数据字段要求，提取对应文章内容，文章内容不要任何改变。',
-            '3. 返回结构化数据'
-        ],
-        response_model=MainContent,
-        use_json_mode=True,
-        debug_mode=True
-    )
-    return agent.run(content).content
-
-
 def validate_paragraphs(paragraph_dict: dict[str, list]):
     filtered_paragraphs = []
     for k in paragraph_dict:
@@ -286,3 +264,4 @@ def ybm_pagegraph(file_path) -> list[str]:
             result_and_discussion += "\n".join(doc[k])
             break
     return [methods, result_and_discussion]
+

@@ -19,6 +19,7 @@ A simple MCP server for MiqroEnzy.
 ## 安装依赖
 
 ```bash
+pip install --upgrade pip setuptools wheel
 pip install -e .
 ```
 

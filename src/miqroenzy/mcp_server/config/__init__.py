@@ -32,6 +32,8 @@ logging.basicConfig(
 )
 log = logging.getLogger("MCP Server")
 
+DATA_PATH=os.getenv("DATA_PATH","/data")
+
 MCP_PORT = int(os.getenv("MCP_PORT", "8000"))
 PYTHON_CODE_EXECUTOR_URL = os.getenv("PYTHON_CODE_EXECUTOR_URL")
 DOCKER_BASE_URL = os.getenv("DOCKER_BASE_URL")

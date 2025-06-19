@@ -2,7 +2,7 @@ from Bio import Entrez, SeqIO
 from pydantic import Field
 
 from miqroenzy.mcp_server.core import ToolError
-from miqroenzy.mcp_server.domain.models import ToolResult
+from miqroenzy.mcp_server.core import ToolResult
 from miqroenzy.mcp_server.utils import oss
 
 

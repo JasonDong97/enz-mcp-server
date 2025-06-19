@@ -6,7 +6,7 @@ from minio import Minio
 from minio.error import S3Error
 
 from miqroenzy.mcp_server.config import *
-
+from datetime import datetime
 # MinIO 配置
 
 # 桶名称（需符合 MinIO 命名规则）
@@ -30,7 +30,7 @@ def create_bucket_if_not_exists(bucket_name):
         print(f"Bucket '{bucket_name}' 已存在。")
 
 
-def upload_file(file_path) -> str:
+def upload_file(file_path, biz_type: str = "common") -> str:
     """上传文件到 MinIO
 
     Args:
@@ -41,8 +41,7 @@ def upload_file(file_path) -> str:
     """
 
     bucket_name = BUCKET_NAME
-    file_path = Path(file_path)
-    object_name = str(uuid4()) + "/" + file_path.name
+    object_name = convert_oss_name(file_path,biz_type)
 
     create_bucket_if_not_exists(bucket_name)
     try:
@@ -53,6 +52,14 @@ def upload_file(file_path) -> str:
 
     return bucket_name + "/" + object_name
 
+
+def convert_oss_name(file_path, biz_type):
+    file_name = Path(file_path).name
+    time_format = datetime.now().strftime("%Y%m%d")
+    return f"{biz_type}/{time_format}/{file_name}"
+    
+    
+    
 
 def upload(file: UploadFile, file_name: str) -> str:
     """上传文件到 MinIO
@@ -124,16 +131,10 @@ def upload_str(content: str, file_name: str):
     object_name = str(uuid4()) + "/" + file_name
 
     create_bucket_if_not_exists(bucket_name)
-    content_bytes = content.encode('utf-8')
+    content_bytes = content.encode("utf-8")
     data = BytesIO(content_bytes)
     length = len(content_bytes)
     # 上传对象
-    client.put_object(
-        bucket_name,
-        object_name,
-        data,
-        length,
-        content_type="text/plain"
-    )
+    client.put_object(bucket_name, object_name, data, length, content_type="text/plain")
     log.info(f"成功上传对象 {object_name} 到存储桶 {bucket_name}")
     return bucket_name + "/" + object_name
