@@ -3,7 +3,7 @@ from pydantic import Field
 from datetime import datetime
 from snowflake import SnowflakeGenerator
 from miqroenzy.mcp_server.utils import oss
-from miqroenzy.mcp_server.core import ToolResult
+from miqroenzy.mcp_server.core import ToolError, ToolResult
 import pandas as pd
 import time
 import requests
@@ -55,34 +55,79 @@ def generate_single_point_mutations(
         description="单点突变 csv 数据文件",
     ).model_dump_json()
 
-def esm2_scores(single_point_mutations_csv_path: str = Field(...,description="单点突变 csv 文件路径")):
-    
-    dir_path = _get_dir_path("esm2")
-    save_path = f"{dir_path}/{Path(single_point_mutations_csv_path).name}"
-    oss.download_file(single_point_mutations_csv_path, save_path)
-    
+
+def _get_task_id() -> str:
+    return f"{SnowflakeGenerator(0).__next__()}"
+
+
+def esm2_scores(
+    single_point_mutations_csv_path: str = Field(
+        ..., description="单点突变 csv 文件路径"
+    )
+):
+    """ESM2 突变预测"""
+    return request_compute_scores("ESM2", ESM2_URL, single_point_mutations_csv_path)
+
+
+def download_file(url, file_path) -> str:
+    response = requests.get(url, {"file_path": file_path})
+    if response.status_code == 200:
+        dir_path = _get_dir_path("download")
+        local_file_path = f"{dir_path}/{Path(file_path).name}"
+        with open(local_file_path, "wb") as f:
+            for chunk in response.iter_content(chunk_size=8192):
+                if chunk:
+                    f.write(chunk)
+                    f.flush()
+        return local_file_path
+
+
+def extract_sequence_mutations(csv_path: str):
+    dir_path = _get_dir_path("download")
+    save_path = f"{dir_path}/{Path(csv_path).name}"
+    oss.download_file(csv_path, save_path)
+
     df = pd.read_csv(save_path)
-    mutations = [eval(df['mutations'][0])]
-    sequence = df['sequence'][0]
-    print(sequence)
-    print(mutations)
-    
-    
-    response = requests.post(f"{ESM2_URL}/esm2/compute_scores", json={
-        "wt_sequence": sequence,
-        "mutations": mutations
-    })
+    mutations = [eval(df["mutations"][0])]
+    sequence = df["sequence"][0]
+    return sequence, mutations
+
+
+def progen2_scores(single_point_mutations_csv_path: str):
+    """ProGen2 突变预测"""
+    return request_compute_scores(
+        "ProGen2", PROGEN2_URL, single_point_mutations_csv_path
+    )
+
+
+def request_compute_scores(task_name, url, csv_path) -> ToolResult:
+
+    # compute_scores_url = f"{PROGEN2_URL}/compute_results"
+    task_id = _get_task_id()
+
+    sequence, mutations = extract_sequence_mutations(csv_path)
+    log.info(f"任务id: {task_id}, 即将请求 {task_name} 进行模型预测...")
+
+    response = requests.post(
+        f"{url}/compute_scores",
+        json={"wt_sequence": sequence, "mutations": mutations},
+    )
+
     if response.status_code == 200:
         json_data = response.json()
-        print(json_data)
-    
-    
-    
-    
-if __name__ == '__main__' :
-    import json
-    # result = generate_single_point_mutations("MDIQKRVSDMEPKTKKQRSLYIPYAGPVLLEFPLLNKGSAFSMEERRNFNLLGLLPEVVETIEEQAERAWIQYQGFKTEIDKHIYLRNIQDTNETLFYRLVNNHLDEMMPVIYTPTVGAACERFSEIYRRSRGVFISYQNRHNMDDILQNVPNHNIKVIVVTDGERILGLGDQGIGGMGIPIGKLSLYTACGGISPAYTLPVVLDVGTNNQQLLNDPLYMGWRNPRITDDEYYEFVDEFIQAVKQRWPDVLLQFEDFAQKNAMPLLNRYRNEICSFNDDIQGTAAVTVGTLIAASRAAGGQLSEKKIVFLGAGSAGCGIAEMIISQTQREGLSEEAARQKVFMVDRFGLLTDKMPNLLPFQTKLVQKRENLSDWDTDSDVLSLLDVVRNVKPDILIGVSGQTGLFTEEIIREMHKHCPRPIVMPLSNPTSRVEATPQDIIAWTEGNALVATGSPFNPVVWKDKIYPIAQCNNAFIFPGIGLGVIASGASRITDEMLMSASETLAQYSPLVLNGEGMVLPELKDIQKVSRAIAFAVGKMAQQQGVAVKTSAEALQQAIDDNFWQAEYRDYRRTSI")
-    
-    # oss_path = json.loads(result)['content']
-    esm2_scores("enz-agent/single_point_mutations/20250619/7341399301681053697.csv")
-    
+        log.info(f"任务 id: {task_id}, {task_name} 接口 {response.url} 计算完成，结果：{json_data}")
+        if json_data["code"] == 200:
+            csv_path = json_data["data"]["output"]
+            local_file_path = download_file(f"{url}/download", csv_path)
+            if os.path.exists(local_file_path):
+                oss_file_path = oss.upload_file(local_file_path, "esm2")
+                return ToolResult(
+                    type="file",
+                    content=oss_file_path,
+                    description=f"{task_name} 突变预测结果 CSV 文件",
+                    storage_path=oss_file_path,
+                )
+    else:
+        raise ToolError(
+            f"任务id:{task_id}, 请求 {task_name} 接口 {response.url} 响应异常，异常状态码为：{response.status_code}, 响应内容：{response.text}"
+        )

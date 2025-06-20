@@ -23,6 +23,7 @@ CACHE: dict[str, str] = {}
 
 
 def parse_pdf(file_path: str = Field(..., description="文件路径")) -> str | None:
+    """解析 PDF 文件，提取关键信息，存储向量数据库"""
     log.info(f'接收到PDF文件，MinIO 地址：{file_path}, 即将开始解析...')
     save_path, origin_file_name = download_file(file_path)
     try:

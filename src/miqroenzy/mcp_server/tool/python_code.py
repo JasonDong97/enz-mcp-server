@@ -20,6 +20,7 @@ class CodeResult(BaseModel):
 def execute_code(python_file_name=Field(..., description="Python 脚本文件名"),
                  python_file_content: str = Field(..., description="Python 脚本代码内容"),
                  ) -> str:
+    """执行 python 代码"""
     # Simulate code execution
     url = PYTHON_CODE_EXECUTOR_URL + "/submit_code"
 
