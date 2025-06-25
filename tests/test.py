@@ -8,7 +8,6 @@ from pydantic import BaseModel
 
 sse_url = 'http://localhost:8000/sse'
 
-
 class CallResult(BaseModel):
     success: bool
     content: str

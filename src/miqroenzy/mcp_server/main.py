@@ -17,9 +17,9 @@ def main():
     server.add_tool(execute_code, "Python Code Container")
     server.add_tool(search_uniprot, "UniProt")
     server.add_tool(search_ncbi, "NCBI")
-    server.add_tool(generate_single_point_mutations, name="单点突变")
+    server.add_tool(generate_single_point_mutations, name="GenerateSinglePointMutations")
     server.add_tool(esm2_scores, name="ESM2")
-    server.add_tool(progen2_scores, name="ProGen2")
+    server.add_tool(progen2_scores, name="Progen2")
 
     server.run()
 
