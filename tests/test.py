@@ -6,6 +6,7 @@ from mcp.client.session import ClientSession
 from mcp.client.sse import sse_client
 from pydantic import BaseModel
 
+# sse_url = 'http://localhost:8999/sse'
 sse_url = 'http://localhost:8000/sse'
 
 class CallResult(BaseModel):

@@ -25,9 +25,14 @@ def search_ncbi(protein_id: str = Field(..., description="蛋白质 id")) -> str
     # 输出序列信息
     fasta = f">>{record.description}\n{record.seq}"
     oss_path = oss.upload_str(fasta, f"{protein_id}.fasta")
-    return ToolResult(content=fasta, type='sequence', storage_path=oss_path).model_dump_json()
+    return ToolResult(content=fasta, type='sequence', storage_path=oss_path, description=f"{protein_id} fasta 序列").model_dump_json()
 
 
 def search_uniprot(protien_id: str = Field(..., description="蛋白质 id")) -> str:
     """从 UniProt 数据库中查询蛋白质信息。"""
     raise ToolError("UniProt 数据库查询功能暂未实现")
+
+
+def get_protien_structure(protein_id: str = Field(..., description="蛋白质 id")) -> str:
+    """获取蛋白质结构信息。"""
+    raise ToolError("蛋白质结构信息查询功能暂未实现")
